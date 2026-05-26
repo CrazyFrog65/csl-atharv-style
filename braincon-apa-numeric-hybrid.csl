@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
+  <info>
+    <title>BRAINCON 2026 - APA Numeric Hybrid</title>
+    <title-short>BRAINCON APA-Num</title-short>
+    <id>http://www.zotero.org/styles/braincon-apa-numeric-hybrid</id>
+    <link href="http://www.zotero.org/styles/braincon-apa-numeric-hybrid" rel="self"/>
+    <author>
+      <name>Customized for BRAINCON 2026</name>
+    </author>
+    <category citation-format="numeric"/>
+    <category field="engineering"/>
+    <updated>2026-05-26T10:31:52+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
+  </info>
+
+  <locale xml:lang="en">
+    <terms>
+      <term name="accessed">retrieved</term>
+    </terms>
+  </locale>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MACRO: author
+       FIX #3 — added and="symbol" so the last author is
+       preceded by "&" as required by APA style.
+       ═══════════════════════════════════════════════════════ -->
+  <macro name="author">
+    <group>
+      <names variable="author">
+        <name name-as-sort-order="all"
+              sort-separator=", "
+              initialize-with=". "
+              delimiter=", "
+              delimiter-precedes-last="always"
+              and="symbol"/>
+        <label form="short" prefix=" (" suffix=")" strip-periods="true"/>
+        <substitute>
+          <names variable="editor"/>
+        </substitute>
+      </names>
+    </group>
+  </macro>
+
+  <macro name="editor">
+    <names variable="editor">
+      <!-- FIX #3 (editor list) — same and="symbol" treatment for
+           consistency inside chapter/conference entries. -->
+      <name initialize-with=". "
+            delimiter=", "
+            and="symbol"
+            name-as-sort-order="all"
+            sort-separator=", "/>
+      <label form="short" prefix=" (" suffix=")"/>
+    </names>
+  </macro>
+
+  <macro name="title">
+    <choose>
+      <if type="bill book graphic legal_case legislation motion_picture report song" match="any">
+        <text variable="title" font-style="italic"/>
+      </if>
+      <else>
+        <text variable="title"/>
+      </else>
+    </choose>
+  </macro>
+
+  <macro name="publisher">
+    <group delimiter=", ">
+      <text variable="publisher"/>
+      <text variable="publisher-place"/>
+    </group>
+  </macro>
+
+  <macro name="page">
+    <group>
+      <label variable="page" form="short" suffix=" "/>
+      <text variable="page"/>
+    </group>
+  </macro>
+
+  <!-- ═══════════════════════════════════════════════
+       CITATION
+       Produces [n] / [4-6, 9] — unchanged and correct.
+       ═══════════════════════════════════════════════ -->
+  <citation et-al-min="3" et-al-use-first="1" collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       BIBLIOGRAPHY
+       FIX #1 — added <sort> so entries are ordered by citation
+                number (i.e., order of first appearance in text),
+                satisfying requirement 10.
+       FIX #2 — added trailing comma on issue suffix so journal
+                entries render as: Journal, 12(3), 45–67
+                instead of:        Journal, 12(3)45–67
+       ═══════════════════════════════════════════════════════════ -->
+  <bibliography entry-spacing="0" second-field-align="flush">
+    <!-- FIX #1: sort bibliography by citation order -->
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout suffix=".">
+      <text variable="citation-number" suffix=". "/>
+      <text macro="author" suffix=" "/>
+      <date variable="issued" prefix="(" suffix="). ">
+        <date-part name="year"/>
+      </date>
+      <choose>
+
+        <!-- BOOKS -->
+        <if type="bill book graphic legal_case legislation motion_picture report song" match="any">
+          <group delimiter=" ">
+            <text macro="title" suffix="."/>
+            <text macro="publisher"/>
+          </group>
+        </if>
+
+        <!-- JOURNAL ARTICLES -->
+        <else-if type="article-journal">
+          <group delimiter=" ">
+            <text macro="title" suffix="."/>
+            <text variable="container-title" font-style="italic" suffix=","/>
+            <text variable="volume" font-style="italic"/>
+            <!-- FIX #2: suffix changed from ")" to ")," so a comma
+                 separates the issue from the page range. -->
+            <text variable="issue" prefix="(" suffix="),"/>
+            <text variable="page"/>
+          </group>
+        </else-if>
+
+        <!-- CHAPTERS & CONFERENCE PAPERS -->
+        <else-if type="chapter paper-conference" match="any">
+          <group delimiter=" ">
+            <text macro="title" suffix="."/>
+            <choose>
+              <if variable="container-title">
+                <text term="in" text-case="capitalize-first" suffix=" "/>
+                <text macro="editor" suffix=", "/>
+                <group delimiter=". ">
+                  <text variable="container-title" font-style="italic"/>
+                  <text macro="page"/>
+                  <text macro="publisher"/>
+                </group>
+              </if>
+              <else>
+                <text term="presented at" text-case="capitalize-first" suffix=" "/>
+                <text variable="event"/>
+                <text variable="event-place" prefix=", "/>
+              </else>
+            </choose>
+          </group>
+        </else-if>
+
+        <!-- WEBPAGES / BLOG POSTS -->
+        <else-if type="webpage post-weblog post" match="any">
+          <group delimiter=". ">
+            <text macro="title" font-style="italic"/>
+            <text variable="URL"/>
+          </group>
+        </else-if>
+
+        <!-- SPEECHES -->
+        <else-if type="speech">
+          <group delimiter=" ">
+            <text macro="title" suffix="."/>
+            <text variable="event" suffix="."/>
+            <text variable="event-place" prefix=", "/>
+          </group>
+        </else-if>
+
+        <!-- FALLBACK -->
+        <else>
+          <group delimiter=". ">
+            <text macro="title"/>
+            <text variable="URL"/>
+          </group>
+        </else>
+
+      </choose>
+      <text variable="DOI" prefix=". https://doi.org/"/>
+    </layout>
+  </bibliography>
+
+</style>
